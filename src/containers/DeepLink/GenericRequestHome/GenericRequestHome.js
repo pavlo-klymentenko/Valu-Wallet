@@ -43,6 +43,7 @@ import AppEncryptionRequestInfo from '../AppEncryptionRequestInfo/AppEncryptionR
 import WalletBackupRequestInfo from '../WalletBackupRequestInfo/WalletBackupRequestInfo';
 import SpendableKeyRequestInfo from '../SpendableKeyRequestInfo/SpendableKeyRequestInfo';
 import UserDataRequestInfo from '../UserDataRequestInfo/UserDataRequestInfo';
+import AttestationRequestInfo from '../AttestationRequestInfo/AttestationRequestInfo';
 import DataPacketRequestInfo from '../DataPacketRequestInfo/DataPacketRequestInfo';
 import DataPacketRequestInfoTransmittal from '../DataPacketRequestInfo/DataPacketRequestInfoTransmittal';
 import ListSelectionModal from '../../../components/ListSelectionModal/ListSelectionModal';
