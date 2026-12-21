@@ -57,7 +57,7 @@ import {
 } from '../../../utils/api/channels/verusid/callCreators';
 import {
   EXPERIMENTAL_DEEPLINK_DISABLED_MESSAGE,
-  isExperimentalGenericRequestDetailKey,
+  isExperimentalGenericRequestDetail,
   isExperimentalGenericRequestsEnabled,
 } from '../../../utils/deeplink/experimentalDeeplinks';
 
@@ -148,7 +148,7 @@ const GenericRequestSession = props => {
 
       if (
         !experimentalRequestsAllowed &&
-        isExperimentalGenericRequestDetailKey(iaddr)
+        isExperimentalGenericRequestDetail(detail)
       ) {
         throw new Error(EXPERIMENTAL_DEEPLINK_DISABLED_MESSAGE);
       }
@@ -389,18 +389,24 @@ const GenericRequestSession = props => {
         detailIndex={detailIndex}
       />
     ),
-    [USER_DATA_REQUEST_VDXF_KEY.vdxfid]: () => (
-      <UserDataRequestInfo
-        {...displayProps}
-        cancel={cancel}
-        setLoading={props.setLoading}
-        navigation={props.navigation}
-        next={next}
-        response={response}
-        request={request}
-        detailIndex={detailIndex}
-      />
-    ),
+    [USER_DATA_REQUEST_VDXF_KEY.vdxfid]: () => {
+      const UserDataScreen = displayProps?.isAttestationRequest
+        ? AttestationRequestInfo
+        : UserDataRequestInfo;
+
+      return (
+        <UserDataScreen
+          {...displayProps}
+          cancel={cancel}
+          setLoading={props.setLoading}
+          navigation={props.navigation}
+          next={next}
+          response={response}
+          request={request}
+          detailIndex={detailIndex}
+        />
+      );
+    },
     [DATA_PACKET_REQUEST_VDXF_KEY.vdxfid]: () => (
       displayProps.useTransmittalScreen ? (
         <DataPacketRequestInfoTransmittal

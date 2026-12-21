@@ -18,6 +18,7 @@ import { requestAttestationData } from "../../auth/authBox";
 import { ATTESTATIONS_PROVISIONED } from "../../constants/attestations";
 import { BN } from "bn.js";
 import * as VDXF_Data from "verus-typescript-primitives/dist/vdxf/vdxfdatakeys";
+import { searchValueMatches } from "../userData/searchDataKeyMatch";
 
 /**
  * Extract label and message from a DataDescriptor, handling both nested and
@@ -38,13 +39,14 @@ const getDescriptorLabelAndMessage = (descriptor) => {
 /**
  * Finds attestations matching the searchDataKey criteria from the stored attestation data.
  *
- * @param {Array<{[key:string]:string}>} searchDataKey
+ * @param {Array<{[key:string]:Buffer|string}>} searchDataKey - values are hashes (see searchValueMatches)
  * @param {string|null} signerIAddress - optional signer i-address filter
  * @param {boolean} isCollection
  * @param {object} attestationData - decrypted attestation store keyed by MMR hash
+ * @param {import('bn.js')} [searchDataKeyHashType] - hash type of the searchDataKey values
  * @returns {Array<{id: string, name: string, raw: object, attestationDetails: any, matchingDescriptors: any[]}>}
  */
-const findMatchingAttestations = (searchDataKey, signerIAddress, isCollection, attestationData) => {
+export const findMatchingAttestations = (searchDataKey, signerIAddress, isCollection, attestationData, searchDataKeyHashType) => {
   const matches = [];
   const attestationDataKeys = Object.keys(attestationData);
   const attestationDataValues = Object.values(attestationData);
@@ -73,7 +75,7 @@ const findMatchingAttestations = (searchDataKey, signerIAddress, isCollection, a
           for (const dataDescriptor of mmrDescriptor.dataDescriptors) {
             const { label, message } = getDescriptorLabelAndMessage(dataDescriptor);
             const keyMatches = label === sdkKey;
-            const valueMatches = sdkValue === "" || message === sdkValue;
+            const valueMatches = searchValueMatches(sdkValue, message, searchDataKeyHashType);
 
             if (keyMatches && valueMatches) {
               matchFound = true;
@@ -89,7 +91,7 @@ const findMatchingAttestations = (searchDataKey, signerIAddress, isCollection, a
 
         for (const dataDescriptor of mmrDescriptor.dataDescriptors) {
           const { label, message } = getDescriptorLabelAndMessage(dataDescriptor);
-          if (label === sdkKey && (sdkValue === "" || message === sdkValue)) {
+          if (label === sdkKey && searchValueMatches(sdkValue, message, searchDataKeyHashType)) {
             matchFound = true;
             break;
           }
@@ -270,6 +272,7 @@ export const handleUserDataRequestDetailsVDXFObject = async (request, response, 
         signerIAddress || null,
         isCollection,
         attestationData,
+        details.searchDataKeyHashType,
       );
       matchingAttestations = await selectBestAttestations(allMatches, isCollection);
     }

@@ -6,6 +6,8 @@ import {
   getSignedRequestDisplayProps,
 } from "./requestDisplayUtils";
 import { getUserDataRequestedSignerID } from "../userData/requestedSigner";
+import { isAttestationUserDataRequest } from "../userData/searchDataKeyMatch";
+import { handleUserDataRequestDetailsVDXFObject } from "./userDataRequestDetailsHandler";
 
 export const handleUserDataRequestVDXFObject = async (request, response, detailIndex) => {
   const detail = request.getDetails(detailIndex);
@@ -15,6 +17,17 @@ export const handleUserDataRequestVDXFObject = async (request, response, detailI
   }
 
   const requestDetail = detail.data;
+
+  // Valu attestation sharing (e.g. form autofill) answers from stored
+  // attestations on its own screen; credentials use the flow below.
+  if (isAttestationUserDataRequest(requestDetail)) {
+    const result = await handleUserDataRequestDetailsVDXFObject(request, response, detailIndex);
+    return {
+      ...result,
+      displayProps: { ...result.displayProps, isAttestationRequest: true },
+    };
+  }
+
   const displayProps = await getSignedRequestDisplayProps(request);
   const credentialRequests = requestDetail.searchDataKey.map(item => {
     const key = Object.keys(item)[0];
